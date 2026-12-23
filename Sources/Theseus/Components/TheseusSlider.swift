@@ -659,6 +659,11 @@ public final class TheseusSlider: UIControl {
         return (min(max(value, minimumValue), maximumValue) - minimumValue) / range
     }
 
+    var lowestAllowedPosition: Int {
+        guard lowerBoundValue > 0, positionsCount > 1 else { return 0 }
+        return Int((fractionOfRange(lowerBoundValue) * CGFloat(positionsCount - 1) - 0.001).rounded(.up))
+    }
+
     // A range crossing zero puts zero at the centre; each half scales to its own edge value.
     private func centerPositionForValue(_ value: CGFloat, totalLength: CGFloat, knobSize: CGFloat) -> CGFloat {
         if minimumValue < 0 {
@@ -926,8 +931,7 @@ public final class TheseusSlider: UIControl {
 
             if easedDragRatio >= layout.snapThreshold {
                 let candidateIndex = discreteCurrentPosition + Int(moveSign)
-                let minAllowedIndex = lowerBoundValue > 0 ? Int(lowerBoundValue) : 0
-                let clampedIndex = max(minAllowedIndex, min(positionsCount - 1, candidateIndex))
+                let clampedIndex = max(lowestAllowedPosition, min(positionsCount - 1, candidateIndex))
 
                 if clampedIndex != discreteCurrentPosition {
                     discreteCurrentPosition = clampedIndex
@@ -938,7 +942,7 @@ public final class TheseusSlider: UIControl {
             }
         } else {
             if lowerBoundValue > 0 {
-                let lowerBoundNormalized = lowerBoundValue * totalLength
+                let lowerBoundNormalized = centerPositionForValue(lowerBoundValue, totalLength: totalLength, knobSize: layout.knobSize.width)
                 let clampedNormalized = max(normalizedPosition, lowerBoundNormalized)
                 theseusCenterX = edgeMargin + clampedNormalized
             } else {

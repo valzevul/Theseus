@@ -1,5 +1,5 @@
 import XCTest
-@testable import Theseus
+@_spi(Scripting) @testable import Theseus
 
 private final class ActionRecorder: NSObject {
     var count = 0
@@ -427,5 +427,39 @@ final class TheseusSliderTests: XCTestCase {
         slider.frame.size.width = 200
         slider.layoutIfNeeded()
         XCTAssertEqual(knobCenterX(slider), 200 - 18.5, accuracy: 0.51)
+    }
+
+    // MARK: - Lower bound while dragging
+
+    func testDragWithALowerBoundFollowsTheFinger() {
+        let slider = makeLaidOutSlider()
+        slider.minimumValue = 0
+        slider.maximumValue = 100
+        slider.lowerBoundValue = 20
+        slider.setValue(50)
+        slider.layoutIfNeeded()
+
+        let start = CGPoint(x: knobCenterX(slider), y: 22)
+        slider.scriptedTouchBegan(at: start)
+        slider.scriptedTouchMoved(to: CGPoint(x: start.x + 30, y: 22))
+        XCTAssertEqual(slider.value, 56.7, accuracy: 1)
+
+        slider.scriptedTouchMoved(to: CGPoint(x: start.x - 280, y: 22))
+        XCTAssertEqual(slider.value, 20, accuracy: 0.01)
+        slider.scriptedTouchEnded()
+    }
+
+    func testLowestPositionComesFromTheRange() {
+        let slider = TheseusSlider()
+        slider.positionsCount = 5
+        XCTAssertEqual(slider.lowestAllowedPosition, 0)
+
+        slider.lowerBoundValue = 0.5
+        XCTAssertEqual(slider.lowestAllowedPosition, 2)
+
+        slider.positionsCount = 8
+        slider.maximumValue = 7
+        slider.lowerBoundValue = 3
+        XCTAssertEqual(slider.lowestAllowedPosition, 3)
     }
 }
