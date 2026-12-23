@@ -18,6 +18,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - `TheseusSlider.lowerBoundValue` works in any range while the knob is dragged. Before, a drag treated it as a share of the track: with 20 in a range of 0 to 100, the value jumped to 100.
 - `TheseusSlider` uses its whole track when the range ends at zero or below, such as -60 to 0. Before, zero took the middle of the track and the right half did nothing.
 - A disabled `TheseusSwitch` or `TheseusSlider` is drawn at half opacity. Before, it looked like an enabled one.
+- `TheseusSettings.respectsReduceTransparency = false` keeps the glass while Reduce Transparency is on. Before, it had no effect.
 - `TheseusGestureDeformer` ends a drag when its view is removed or `disconnect()` is called mid-drag. Before, the view went on rendering every frame.
 
 ## [1.1.0] - 2026-10-17

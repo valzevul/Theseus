@@ -105,6 +105,19 @@ final class TheseusSettingsTests: XCTestCase {
         XCTAssertEqual(settings.effectiveRefractionPolicy, .off)
     }
 
+    func testIgnoringReduceTransparencyKeepsTheGlass() {
+        settings.simulateLowPowerMode = false
+        settings.simulateReduceTransparency = true
+        settings.tierOverride = .tier3
+        settings.refractionPolicyOverride = nil
+
+        settings.respectsReduceTransparency = false
+        XCTAssertEqual(settings.effectiveRefractionPolicy, .trueRefraction)
+
+        settings.respectsReduceTransparency = true
+        XCTAssertEqual(settings.effectiveRefractionPolicy, .off)
+    }
+
     func testConstrainedReturnsCheapApproxPolicy() {
         settings.simulateLowPowerMode = true
         settings.simulateReduceTransparency = false

@@ -324,7 +324,7 @@ public final class TheseusSettings {
     }
 
     private func computeRefractionPolicy() -> RefractionPolicy {
-        if isReduceTransparencyActive {
+        if !areBlurEffectsEnabled {
             return .off
         }
 
