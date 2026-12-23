@@ -36,6 +36,10 @@ public final class TheseusSlider: UIControl {
         public init() {}
     }
 
+    public override var isEnabled: Bool {
+        didSet { applyEnabledOpacity() }
+    }
+
     public var layout = Layout()
 
     public var minimumValue: CGFloat = 0.0 {
@@ -447,6 +451,14 @@ public final class TheseusSlider: UIControl {
             layer.insertSublayer(outerDot, below: knobContainerView.layer)
             positionDotLayers.append(outerDot)
         }
+        applyEnabledOpacity()
+    }
+
+    private func applyEnabledOpacity() {
+        let opacity = isEnabled ? 1 : TheseusSwitch.disabledOpacity
+        trackClipLayer.opacity = Float(opacity)
+        knobContainerView.alpha = opacity
+        for dot in positionDotLayers { dot.opacity = Float(opacity) }
     }
 
     public override func layoutSubviews() {

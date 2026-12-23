@@ -142,6 +142,19 @@ final class TheseusSliderTests: XCTestCase {
         XCTAssertEqual(slider.centerPositionForValue(100, totalLength: 200, knobSize: 40), 200, accuracy: 0.001)
     }
 
+    func testDisabledSliderFadesItsTrackKnobAndDots() throws {
+        let slider = makeLaidOutSlider()
+        slider.isEnabled = false
+        slider.positionsCount = 3
+        slider.layoutIfNeeded()
+        let parts = try XCTUnwrap(slider.layer.sublayers)
+        XCTAssertFalse(parts.isEmpty)
+        for part in parts { XCTAssertEqual(part.opacity, 0.5, accuracy: 0.001) }
+        XCTAssertEqual(slider.alpha, 1)
+        slider.isEnabled = true
+        for part in parts { XCTAssertEqual(part.opacity, 1) }
+    }
+
     // MARK: - Intrinsic Content Size
 
     func testIntrinsicContentSize() {

@@ -35,6 +35,12 @@ public class TheseusSwitch: UIControl {
         public init() {}
     }
 
+    static let disabledOpacity: CGFloat = 0.5
+
+    public override var isEnabled: Bool {
+        didSet { contentView.alpha = isEnabled ? 1 : Self.disabledOpacity }
+    }
+
     public var layout = Layout()
 
     /// Optics of the pressed glass. Changes apply live.

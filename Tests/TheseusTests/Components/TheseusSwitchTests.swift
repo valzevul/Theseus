@@ -29,6 +29,16 @@ final class TheseusSwitchTests: XCTestCase {
         return switchControl
     }
 
+    func testDisabledSwitchFades() throws {
+        let switchControl = makeLaidOutSwitch()
+        let content = try XCTUnwrap(switchControl.subviews.first)
+        switchControl.isEnabled = false
+        XCTAssertEqual(content.alpha, 0.5, accuracy: 0.001)
+        XCTAssertEqual(switchControl.alpha, 1)
+        switchControl.isEnabled = true
+        XCTAssertEqual(content.alpha, 1)
+    }
+
     // MARK: - State Management
 
     func testDefaultIsOnState() {
