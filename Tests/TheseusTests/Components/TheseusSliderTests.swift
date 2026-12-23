@@ -258,6 +258,32 @@ final class TheseusSliderTests: XCTestCase {
         XCTAssertEqual(slider.value, 0.5)
     }
 
+    // MARK: - Ranges
+
+    func testARangeThatStartsAboveZeroUsesTheWholeTrack() {
+        let reference = makeLaidOutSlider()
+        let slider = makeLaidOutSlider()
+        slider.minimumValue = 10
+        slider.maximumValue = 20
+        for fraction in [CGFloat(0), 0.5, 1] {
+            reference.setValue(fraction)
+            reference.layoutIfNeeded()
+            slider.setValue(10 + 10 * fraction)
+            slider.layoutIfNeeded()
+            XCTAssertEqual(slider.subviews[0].frame.midX, reference.subviews[0].frame.midX, accuracy: 0.01)
+        }
+    }
+
+    func testAnEmptyRangeKeepsTheKnobAtTheStart() {
+        let slider = makeLaidOutSlider()
+        slider.maximumValue = 0
+        slider.positionsCount = 3
+        slider.setValue(0)
+        slider.layoutIfNeeded()
+        XCTAssertEqual(slider.fractionOfRange(0), 0)
+        XCTAssertTrue(slider.subviews[0].frame.midX.isFinite)
+    }
+
     // MARK: - Native Geometry
 
     func testKnobTrackAndPressedGlassMatchTheNativeSlider() {

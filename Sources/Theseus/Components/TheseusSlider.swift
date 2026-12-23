@@ -651,6 +651,12 @@ public final class TheseusSlider: UIControl {
         return max(0, fillTerminus - innerPadding)
     }
 
+    func fractionOfRange(_ value: CGFloat) -> CGFloat {
+        let range = maximumValue - minimumValue
+        guard range > 0 else { return 0 }
+        return (min(max(value, minimumValue), maximumValue) - minimumValue) / range
+    }
+
     // A range crossing zero puts zero at the centre; each half scales to its own edge value.
     private func centerPositionForValue(_ value: CGFloat, totalLength: CGFloat, knobSize: CGFloat) -> CGFloat {
         if minimumValue < 0 {
@@ -670,8 +676,7 @@ public final class TheseusSlider: UIControl {
             }
         }
 
-        let position = totalLength / (maximumValue - minimumValue) * (abs(minimumValue) + value)
-        return position
+        return totalLength * fractionOfRange(value)
     }
 
     private func valueForCenterPosition(_ position: CGFloat, totalLength: CGFloat, knobSize: CGFloat) -> CGFloat {
@@ -786,8 +791,7 @@ public final class TheseusSlider: UIControl {
             }
             formatter.numberStyle = .percent
             formatter.maximumFractionDigits = 0
-            let range = maximumValue - minimumValue
-            let fraction = range > 0 ? (value - minimumValue) / range : 0
+            let fraction = fractionOfRange(value)
             return formatter.string(from: NSNumber(value: Double(fraction)))
         }
         set { super.accessibilityValue = newValue }
@@ -861,8 +865,7 @@ public final class TheseusSlider: UIControl {
         knobTouchStart = location.x
 
         if positionsCount > 1 {
-            let normalizedValue = (value - minimumValue) / (maximumValue - minimumValue)
-            discreteCurrentPosition = Int(round(normalizedValue * CGFloat(positionsCount - 1)))
+            discreteCurrentPosition = Int(round(fractionOfRange(value) * CGFloat(positionsCount - 1)))
         }
 
         maybeCancelParentScrollView(superview, depth: 0)
