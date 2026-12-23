@@ -461,7 +461,7 @@ settings.resetToDefaults()
 
 ### Accessibility
 
-The controls are VoiceOver elements out of the box: `TheseusSwitch` reads "On"/"Off" and toggles on double-tap, `TheseusSlider` is adjustable (swipe up or down moves it by 10% or by one position), and `TheseusTabBar` carries the tab bar trait with its items exposed as buttons that report the selected state. Set `accessibilityLabel` on any of them and Theseus leaves it alone.
+The controls are VoiceOver elements out of the box: `TheseusSwitch` reads "On"/"Off" in the app's language and toggles on double-tap, `TheseusSlider` is adjustable (swipe up or down moves it by 10% or by one position), and `TheseusTabBar` carries the tab bar trait with its items exposed as buttons that report the selected state. Set `accessibilityLabel` on any of them and Theseus leaves it alone.
 
 System settings are honoured automatically:
 

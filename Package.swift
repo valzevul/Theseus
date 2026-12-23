@@ -5,6 +5,7 @@ import PackageDescription
 
 let package = Package(
     name: "Theseus",
+    defaultLocalization: "en",
     platforms: [
         // iOS 13 is the floor: Metal is iOS 13+ in the simulator SDK slice, so
         // a lower target does not build for the simulator.
@@ -20,7 +21,8 @@ let package = Package(
         .target(
             name: "Theseus",
             resources: [
-                .process("Shaders")
+                .process("Shaders"),
+                .process("Resources")
             ],
             linkerSettings: [
                 .linkedFramework("Metal"),

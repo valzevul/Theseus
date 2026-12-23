@@ -270,11 +270,13 @@ public class TheseusSwitch: UIControl {
         return true
     }
 
-    private static func localizedStateValue(isOn: Bool) -> String {
+    static let stringsBundle = Bundle.module
+
+    static func localizedStateValue(isOn: Bool, in bundle: Bundle = stringsBundle) -> String {
         if isOn {
-            return NSLocalizedString("On", tableName: nil, bundle: .module, value: "On", comment: "Spoken value of a switch that is on")
+            return NSLocalizedString("theseus.switch.on", bundle: bundle, value: "On", comment: "Spoken value of a switch that is on")
         }
-        return NSLocalizedString("Off", tableName: nil, bundle: .module, value: "Off", comment: "Spoken value of a switch that is off")
+        return NSLocalizedString("theseus.switch.off", bundle: bundle, value: "Off", comment: "Spoken value of a switch that is off")
     }
 
     private func resolvedCGColor(_ color: UIColor) -> CGColor {

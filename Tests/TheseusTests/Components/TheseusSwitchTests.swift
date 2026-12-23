@@ -229,6 +229,24 @@ final class TheseusSwitchTests: XCTestCase {
         XCTAssertEqual(switchControl.accessibilityValue, "Off")
     }
 
+    func testAccessibilityValueIsTranslated() throws {
+        let languages = TheseusSwitch.stringsBundle.localizations
+        XCTAssertGreaterThan(languages.count, 10)
+        for language in languages {
+            let path = try XCTUnwrap(TheseusSwitch.stringsBundle.path(forResource: language, ofType: "lproj"))
+            let bundle = try XCTUnwrap(Bundle(path: path))
+            let on = TheseusSwitch.localizedStateValue(isOn: true, in: bundle)
+            let off = TheseusSwitch.localizedStateValue(isOn: false, in: bundle)
+            XCTAssertNotEqual(on, off, language)
+            if language != "en" {
+                XCTAssertNotEqual(on, "On", language)
+                XCTAssertNotEqual(off, "Off", language)
+            }
+        }
+        let german = try XCTUnwrap(TheseusSwitch.stringsBundle.path(forResource: "de", ofType: "lproj"))
+        XCTAssertEqual(TheseusSwitch.localizedStateValue(isOn: true, in: try XCTUnwrap(Bundle(path: german))), "Ein")
+    }
+
     func testHostAccessibilityValueAndLabelWin() {
         let switchControl = TheseusSwitch()
         switchControl.accessibilityLabel = "Wi-Fi"
