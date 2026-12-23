@@ -253,6 +253,7 @@ public final class TheseusSlider: UIControl {
         let totalLength: CGFloat
         let trackPadding: CGFloat
         let sideLength: CGFloat
+        let width: CGFloat
         let knobImageSize: CGSize
 
         var isValid: Bool { totalLength > 0 && knobImageSize.width > 0 }
@@ -452,7 +453,7 @@ public final class TheseusSlider: UIControl {
         super.layoutSubviews()
         guard !bounds.isEmpty else { return }
 
-        if cachedMetrics == nil || cachedMetrics!.sideLength != bounds.height {
+        if cachedMetrics?.sideLength != bounds.height || cachedMetrics?.width != bounds.width {
             updateLayoutMetrics()
         }
 
@@ -478,6 +479,7 @@ public final class TheseusSlider: UIControl {
             totalLength: totalLength,
             trackPadding: 0.0,
             sideLength: bounds.height,
+            width: bounds.width,
             knobImageSize: knobImageSize
         )
     }

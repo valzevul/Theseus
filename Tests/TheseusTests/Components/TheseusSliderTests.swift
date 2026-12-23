@@ -412,4 +412,20 @@ final class TheseusSliderTests: XCTestCase {
 
         XCTAssertTrue(slider.gestureRecognizerShouldBegin(tap))
     }
+
+    // MARK: - Resizing
+
+    func testKnobFollowsAWidthChange() {
+        let slider = makeLaidOutSlider(width: 300)
+        slider.setValue(1)
+        slider.layoutIfNeeded()
+
+        slider.frame.size.width = 500
+        slider.layoutIfNeeded()
+        XCTAssertEqual(knobCenterX(slider), 500 - 18.5, accuracy: 0.51)
+
+        slider.frame.size.width = 200
+        slider.layoutIfNeeded()
+        XCTAssertEqual(knobCenterX(slider), 200 - 18.5, accuracy: 0.51)
+    }
 }

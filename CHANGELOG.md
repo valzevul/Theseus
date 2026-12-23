@@ -10,6 +10,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ### Fixed
 
 - `TheseusSwitch` tells VoiceOver "On" and "Off" in the app's language. The words come from 19 string tables in the package; before, they were English everywhere.
+- `TheseusSlider` places its knob for the new width after a rotation or any other resize that keeps its height. Before, it kept the old width until its height or knob changed.
 
 ## [1.1.0] - 2026-10-17
 
