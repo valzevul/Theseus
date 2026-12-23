@@ -6,16 +6,7 @@ public final class VisualEffectFallbackView: UIView {
     // MARK: - Public Properties
 
     public var cornerRadius: CGFloat = 16 {
-        didSet {
-            layer.cornerRadius = cornerRadius
-            blurView.layer.cornerRadius = cornerRadius
-            bodyOverlay.layer.cornerRadius = cornerRadius
-            tintOverlay.layer.cornerRadius = cornerRadius
-            liftOverlay.layer.cornerRadius = cornerRadius
-            rimLayer.cornerRadius = cornerRadius
-            shadingLayer.cornerRadius = cornerRadius
-            updateRimPath()
-        }
+        didSet { updateCorners() }
     }
 
     public var glassTintColor: UIColor = UIColor(white: 1.0, alpha: 0.1) {
@@ -163,13 +154,25 @@ public final class VisualEffectFallbackView: UIView {
         rimLayer.frame = bounds
         innerShadowLayer.frame = bounds
 
-        layer.shadowPath = UIBezierPath(roundedRect: bounds, cornerRadius: cornerRadius).cgPath
-
-        updateRimPath()
-        updateInnerShadow()
+        updateCorners()
     }
 
     // MARK: - Updates
+
+    private var drawnCornerRadius: CGFloat {
+        max(0, min(cornerRadius, bounds.width / 2, bounds.height / 2))
+    }
+
+    private func updateCorners() {
+        guard !bounds.isEmpty else { return }
+        let radius = drawnCornerRadius
+        [layer, blurView.layer, bodyOverlay.layer, tintOverlay.layer, liftOverlay.layer, rimLayer, shadingLayer].forEach {
+            $0.cornerRadius = radius
+        }
+        layer.shadowPath = UIBezierPath(roundedRect: bounds, cornerRadius: radius).cgPath
+        updateRimPath()
+        updateInnerShadow()
+    }
 
     private func updateRimGradient() {
         let highlightColor = UIColor(white: 1.0, alpha: rimIntensity)
@@ -188,13 +191,13 @@ public final class VisualEffectFallbackView: UIView {
     private func updateRimPath() {
         let inset: CGFloat = 0.75 // half of stroke width
         let rect = bounds.insetBy(dx: inset, dy: inset)
-        rimMaskLayer.path = UIBezierPath(roundedRect: rect, cornerRadius: cornerRadius - inset).cgPath
+        rimMaskLayer.path = UIBezierPath(roundedRect: rect, cornerRadius: max(drawnCornerRadius - inset, 0)).cgPath
     }
 
     private func updateInnerShadow() {
         let outerRect = bounds.insetBy(dx: -20, dy: -20)
         let outerPath = UIBezierPath(rect: outerRect)
-        let innerPath = UIBezierPath(roundedRect: bounds, cornerRadius: cornerRadius)
+        let innerPath = UIBezierPath(roundedRect: bounds, cornerRadius: drawnCornerRadius)
         outerPath.append(innerPath.reversing())
 
         innerShadowMaskLayer.path = outerPath.cgPath
@@ -303,21 +306,8 @@ private extension UIColor {
 
 extension VisualEffectFallbackView {
 
+    @available(*, deprecated, message: "Use TheseusSettings.shared.shouldUseFallback.")
     public static var shouldUseFallback: Bool {
-        let settings = TheseusSettings.shared
-
-        if settings.effectiveRefractionPolicy != .trueRefraction {
-            return true
-        }
-
-        if !TheseusCapability.isMetalAvailable {
-            return true
-        }
-
-        if settings.effectiveTier == .tier0 {
-            return true
-        }
-
-        return false
+        TheseusSettings.shared.shouldUseFallback
     }
 }

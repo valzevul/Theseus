@@ -19,7 +19,12 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - `TheseusSlider` uses its whole track when the range ends at zero or below, such as -60 to 0. Before, zero took the middle of the track and the right half did nothing.
 - A disabled `TheseusSwitch` or `TheseusSlider` is drawn at half opacity. Before, it looked like an enabled one.
 - `TheseusSettings.respectsReduceTransparency = false` keeps the glass while Reduce Transparency is on. Before, it had no effect.
+- `VisualEffectFallbackView` redraws its shadow and rim when only the corner radius changes, and `TheseusShape.pill` ends in half circles there. Before, the shadow kept the old corners until the view was resized.
 - `TheseusGestureDeformer` ends a drag when its view is removed or `disconnect()` is called mid-drag. Before, the view went on rendering every frame.
+
+### Deprecated
+
+- `VisualEffectFallbackView.shouldUseFallback`. Use `TheseusSettings.shared.shouldUseFallback`, which it now returns.
 
 ## [1.1.0] - 2026-10-17
 
