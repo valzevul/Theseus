@@ -33,6 +33,7 @@ public final class TheseusGestureDeformer {
     deinit {
         stretchAnimator?.cancelAnimation()
         cleanupGesture()
+        abandonDrag()
     }
 
     private func configureStretchAnimator() {
@@ -64,8 +65,14 @@ public final class TheseusGestureDeformer {
     }
 
     @objc private func handlePan(_ gesture: UIPanGestureRecognizer) {
-        guard let targetView = internalTargetView,
-              let superview = targetView.superview else { return }
+        guard let targetView = internalTargetView else { return }
+
+        if gesture.state == .ended || gesture.state == .cancelled {
+            handleGestureEnded(gesture: gesture, in: targetView.superview)
+            return
+        }
+
+        guard let superview = targetView.superview else { return }
 
         let translation = gesture.translation(in: superview)
         let currentTime = CACurrentMediaTime()
@@ -82,9 +89,6 @@ public final class TheseusGestureDeformer {
                 superview: superview,
                 currentTime: currentTime
             )
-
-        case .ended, .cancelled:
-            handleGestureEnded(gesture: gesture, in: superview)
 
         default:
             break
@@ -138,7 +142,7 @@ public final class TheseusGestureDeformer {
         }
     }
 
-    private func handleGestureEnded(gesture: UIPanGestureRecognizer, in superview: UIView) {
+    private func handleGestureEnded(gesture: UIPanGestureRecognizer, in superview: UIView?) {
         isDragging = false
 
         internalTargetView?.continuousUpdate = false
@@ -154,6 +158,14 @@ public final class TheseusGestureDeformer {
     public func disconnect() {
         stretchAnimator?.cancelAnimation()
         cleanupGesture()
+        abandonDrag()
         internalTargetView = nil
+    }
+
+    private func abandonDrag() {
+        guard isDragging else { return }
+        isDragging = false
+        internalTargetView?.continuousUpdate = false
+        internalTargetView?.setMorphScale(CGPoint(x: 1, y: 1))
     }
 }
