@@ -7,7 +7,7 @@ import IOSurface
 final class TheseusRenderer: NSObject {
 
     private weak var metalLayer: CAMetalLayer?
-    private weak var sourceView: UIView?
+    private(set) weak var sourceView: UIView?
 
     /// Excluded from the capture so the glass never samples itself.
     weak var hostView: UIView?

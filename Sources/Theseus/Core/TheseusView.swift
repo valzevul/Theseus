@@ -165,7 +165,7 @@ public class TheseusView: UIView {
         renderer?.currentQuality ?? .medium
     }
 
-    private var renderer: TheseusRenderer?
+    private(set) var renderer: TheseusRenderer?
     private var fallbackView: VisualEffectFallbackView?
     private var isUsingFallback: Bool = false
     private var metalLayerView: UIView?
@@ -246,6 +246,9 @@ public class TheseusView: UIView {
             updateRenderingMode()
             if !isUsingFallback {
                 setupRenderer()
+                if sourceView == nil {
+                    renderer?.updateSourceView(superview)
+                }
                 startRenderingIfAllowed()
             }
         } else {
