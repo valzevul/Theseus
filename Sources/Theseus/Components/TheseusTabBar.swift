@@ -541,6 +541,7 @@ public class TheseusTabBar: UIView {
         let panGesture = UIPanGestureRecognizer(target: self, action: #selector(handlePan(_:)))
         panGesture.delegate = self
         addGestureRecognizer(panGesture)
+        addInteraction(UILargeContentViewerInteraction(delegate: self))
     }
 
     deinit {
@@ -2312,6 +2313,10 @@ private class TabItemView: UIView {
         captureLabel.text = item.title
         isAccessibilityElement = true
         accessibilityLabel = item.title ?? item.icon?.accessibilityLabel
+        showsLargeContentViewer = true
+        largeContentTitle = accessibilityLabel
+        largeContentImage = item.icon
+        scalesLargeContentImage = true
         accessibilityTraits = isSelected ? [.button, .selected] : [.button]
     }
 
@@ -2745,6 +2750,16 @@ private final class LensMorphAnimator {
             cancel()
             complete?()
         }
+    }
+}
+
+extension TheseusTabBar: UILargeContentViewerInteractionDelegate {
+    public func largeContentViewerInteraction(
+        _ interaction: UILargeContentViewerInteraction,
+        itemAt point: CGPoint
+    ) -> UILargeContentViewerItem? {
+        let index = findClosestItemIndex(to: point)
+        return itemViews.indices.contains(index) ? itemViews[index] : nil
     }
 }
 

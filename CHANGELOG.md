@@ -7,6 +7,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Added
+
+- `TheseusTabBar` shows an item's icon and title enlarged while it is held, once the text size is one of the accessibility sizes.
+
 ### Fixed
 
 - `TheseusSwitch` tells VoiceOver "On" and "Off" in the app's language. The words come from 19 string tables in the package; before, they were English everywhere.

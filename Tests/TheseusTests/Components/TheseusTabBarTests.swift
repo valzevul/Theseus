@@ -21,6 +21,19 @@ final class TheseusTabBarTests: XCTestCase {
         elements.indices.filter { elements[$0].accessibilityTraits.contains(.selected) }
     }
 
+    func testLargeContentViewerShowsTheItemUnderTheFinger() throws {
+        let tabBar = makeThreeItemBar(frame: CGRect(x: 0, y: 0, width: 300, height: 62))
+        tabBar.layoutIfNeeded()
+        let interaction = try XCTUnwrap(tabBar.interactions.compactMap { $0 as? UILargeContentViewerInteraction }.first)
+
+        let first = tabBar.largeContentViewerInteraction(interaction, itemAt: CGPoint(x: 10, y: 30))
+        XCTAssertEqual(first?.largeContentTitle, "One")
+        XCTAssertEqual(first?.showsLargeContentViewer, true)
+        let last = tabBar.largeContentViewerInteraction(interaction, itemAt: CGPoint(x: 290, y: 30))
+        XCTAssertEqual(last?.largeContentTitle, "Three")
+        XCTAssertNil(TheseusTabBar().largeContentViewerInteraction(interaction, itemAt: .zero))
+    }
+
     // MARK: - Default State
 
     func testDefaultState() {
