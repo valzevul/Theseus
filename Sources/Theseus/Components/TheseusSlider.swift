@@ -664,9 +664,11 @@ public final class TheseusSlider: UIControl {
         return Int((fractionOfRange(lowerBoundValue) * CGFloat(positionsCount - 1) - 0.001).rounded(.up))
     }
 
+    private var crossesZero: Bool { minimumValue < 0 && maximumValue > 0 }
+
     // A range crossing zero puts zero at the centre; each half scales to its own edge value.
-    private func centerPositionForValue(_ value: CGFloat, totalLength: CGFloat, knobSize: CGFloat) -> CGFloat {
-        if minimumValue < 0 {
+    func centerPositionForValue(_ value: CGFloat, totalLength: CGFloat, knobSize: CGFloat) -> CGFloat {
+        if crossesZero {
             let knob = knobSize
 
             if abs(minimumValue) > 1.0 && Int(value) == 0 {
@@ -678,7 +680,7 @@ public final class TheseusSlider: UIControl {
                 if value > 0 {
                     return ((totalLength + knob) / 2) + ((totalLength - knob) / 2) * abs(value / edgeValue)
                 } else {
-                    return ((totalLength - knob) / 2) * abs((edgeValue - self.value) / edgeValue)
+                    return ((totalLength - knob) / 2) * abs((edgeValue - value) / edgeValue)
                 }
             }
         }
@@ -686,10 +688,10 @@ public final class TheseusSlider: UIControl {
         return totalLength * fractionOfRange(value)
     }
 
-    private func valueForCenterPosition(_ position: CGFloat, totalLength: CGFloat, knobSize: CGFloat) -> CGFloat {
+    func valueForCenterPosition(_ position: CGFloat, totalLength: CGFloat, knobSize: CGFloat) -> CGFloat {
         var value: CGFloat = 0
 
-        if minimumValue < 0 {
+        if crossesZero {
             let knob = knobSize
 
             if position < (totalLength - knob) / 2 {

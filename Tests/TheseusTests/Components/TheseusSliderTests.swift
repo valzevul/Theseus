@@ -117,6 +117,31 @@ final class TheseusSliderTests: XCTestCase {
         XCTAssertEqual(slider.value, -50)
     }
 
+    func testRangeEndingAtOrBelowZeroUsesTheWholeTrack() {
+        for (minimum, maximum) in [(CGFloat(-60), CGFloat(0)), (-100, -50)] {
+            let slider = TheseusSlider()
+            slider.minimumValue = minimum
+            slider.maximumValue = maximum
+            for step in 0...4 {
+                let share = CGFloat(step) / 4
+                let value = minimum + (maximum - minimum) * share
+                let position = slider.centerPositionForValue(value, totalLength: 200, knobSize: 38)
+                XCTAssertEqual(position, 200 * share, accuracy: 0.001)
+                XCTAssertEqual(slider.valueForCenterPosition(position, totalLength: 200, knobSize: 38), value, accuracy: 0.001)
+            }
+        }
+    }
+
+    func testRangeCrossingZeroKeepsZeroInTheMiddle() {
+        let slider = TheseusSlider()
+        slider.minimumValue = -100
+        slider.maximumValue = 100
+        XCTAssertEqual(slider.centerPositionForValue(0, totalLength: 200, knobSize: 40), 100, accuracy: 0.001)
+        XCTAssertEqual(slider.centerPositionForValue(-100, totalLength: 200, knobSize: 40), 0, accuracy: 0.001)
+        XCTAssertEqual(slider.centerPositionForValue(-50, totalLength: 200, knobSize: 40), 40, accuracy: 0.001)
+        XCTAssertEqual(slider.centerPositionForValue(100, totalLength: 200, knobSize: 40), 200, accuracy: 0.001)
+    }
+
     // MARK: - Intrinsic Content Size
 
     func testIntrinsicContentSize() {
