@@ -1958,8 +1958,10 @@ public class TheseusTabBar: UIView {
             beginInteraction(at: location, rawX: gesture.location(in: self).x, time: gesture.lastTouchTimestamp)
         case .changed:
             followFinger(at: gesture.location(in: self), time: gesture.lastTouchTimestamp)
-        case .ended, .cancelled, .failed:
+        case .ended:
             finishInteraction(rawX: gesture.location(in: self).x)
+        case .cancelled, .failed:
+            finishInteraction(rawX: gesture.location(in: self).x, cancelled: true)
         default:
             break
         }
@@ -2029,9 +2031,9 @@ public class TheseusTabBar: UIView {
         }
     }
 
-    private func finishInteraction(rawX: CGFloat) {
+    func finishInteraction(rawX: CGFloat, cancelled: Bool = false) {
         guard isDragging else { return }
-        let landingIndex = findClosestItemIndex(to: CGPoint(x: rawX + fingerAnchorOffset, y: 0))
+        let landingIndex = cancelled ? selectedIndex : findClosestItemIndex(to: CGPoint(x: rawX + fingerAnchorOffset, y: 0))
         if landingIndex != selectedIndex {
             isCommittingDrag = true
             selectedIndex = landingIndex
@@ -2067,8 +2069,10 @@ public class TheseusTabBar: UIView {
                 selectionView.isHidden = true
             }
 
-        case .ended, .cancelled:
+        case .ended:
             finishInteraction(rawX: gesture.location(in: self).x)
+        case .cancelled:
+            finishInteraction(rawX: gesture.location(in: self).x, cancelled: true)
 
         default:
             break

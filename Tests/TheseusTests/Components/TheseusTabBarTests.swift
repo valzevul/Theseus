@@ -1,5 +1,5 @@
 import XCTest
-@testable import Theseus
+@_spi(Scripting) @testable import Theseus
 
 final class TheseusTabBarTests: XCTestCase {
 
@@ -53,6 +53,24 @@ final class TheseusTabBarTests: XCTestCase {
 
         tabBar.selectedIndex = 0
         XCTAssertEqual(tabBar.selectedIndex, 0)
+    }
+
+    func testCancelledTouchKeepsTheSelection() {
+        let tabBar = makeThreeItemBar(frame: CGRect(x: 0, y: 0, width: 330, height: 63))
+        tabBar.layoutIfNeeded()
+        var selected: [Int] = []
+        tabBar.onItemSelected = { selected.append($0) }
+        let lastItem = CGPoint(x: 280, y: 30)
+
+        tabBar.scriptedTouchBegan(at: lastItem)
+        tabBar.finishInteraction(rawX: lastItem.x, cancelled: true)
+        XCTAssertEqual(tabBar.selectedIndex, 0)
+        XCTAssertTrue(selected.isEmpty)
+
+        tabBar.scriptedTouchBegan(at: lastItem)
+        tabBar.scriptedTouchEnded(at: lastItem)
+        XCTAssertEqual(tabBar.selectedIndex, 2)
+        XCTAssertEqual(selected, [2])
     }
 
     // MARK: - Glass Properties
