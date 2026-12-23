@@ -275,6 +275,7 @@ final class TheseusRenderer: NSObject {
             let currentFrame = layer.frame
             if currentFrame != lastViewFrame {
                 lastViewFrame = currentFrame
+                needsRender = true
                 return true
             }
         }
@@ -283,6 +284,7 @@ final class TheseusRenderer: NSObject {
             let currentBounds = source.bounds
             if currentBounds != lastSourceBounds {
                 lastSourceBounds = currentBounds
+                needsRender = true
                 return true
             }
         }
